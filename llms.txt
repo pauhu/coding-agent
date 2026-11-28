@@ -1,6 +1,6 @@
 # Pauhu Coding Agent
 
-> Coding agent method: deliver regulated software with any coding agent, from request to evidence file. Reading is free; backend access requires a free Pauhu developer key.
+> Coding agent method: develop software for regulated environments with a coding agent, with traceable evidence. Reading is free; backend access requires a free Pauhu developer key.
 
 - [Developer key](https://api.pauhu.ai/v1/dev/github/start): sign in with GitHub; free, 90 days, 50 requests a day, at most 5 a minute
 - [METHOD.md](METHOD.md): the open method

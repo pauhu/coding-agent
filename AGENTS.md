@@ -4,7 +4,7 @@ Instructions for AI agents, coding assistants and automated readers of this repo
 
 ## What This Repository Is
 
-Coding agent method: deliver regulated software with any coding agent, from request to evidence file. It contains a method and connection files only. Nothing here produces a result on its own.
+Coding agent method: develop software for regulated environments with a coding agent, with traceable evidence. It contains a method and connection files only. Nothing here produces a result on its own.
 
 ## Access
 
