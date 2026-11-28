@@ -15,6 +15,27 @@ This repository is a base pack: the open method in [METHOD.md](METHOD.md), plus 
 
 [METHOD.md](METHOD.md) is a step-by-step method you can run with your own tools, with checkable acceptance criteria and what each check does and does not prove.
 
+## Regulated Delivery
+
+[REGULATED-DELIVERY.md](REGULATED-DELIVERY.md) is the longer method for regulated environments, under CC BY 4.0.
+
+## Utensils
+
+Empty templates and checks for the files the method names. Every check exits 0 on pass and 1 on fail with one reason line.
+
+- `tasks/`: one task card per request id (`tasks/TEMPLATE.md`).
+- `policy/grants.tsv`: each tool grant with its timeout and call cap.
+- `tests/`: tests, each naming its task id (`tests/TEMPLATE.md` is a note, not checked).
+- `reviews/`: one review per commit with verdict and findings (`reviews/TEMPLATE.md`).
+- `merges/`: one merge record per merged commit (`merges/TEMPLATE.md`).
+- `checks/check-task-cards.sh`: fails a task card with a blank field or no TASK id.
+- `checks/check-grants.sh`: fails a grant with a blank scope or no timeout or call cap.
+- `checks/check-task-ids.sh`: fails a test file that names no task id.
+- `checks/check-reviews.sh`: fails a review without a SHIP or REVISE verdict, a commit, or with the producer as reviewer.
+- `checks/check-merges.sh`: fails a merge record without a SHIP verdict or with a blank field.
+- `checks/check-change-size.sh`: fails a merge record whose changed logic lines are missing or above the size limit.
+- `.github/workflows/checks.yml`: runs every script in `checks/` on push.
+
 ## The Pauhu Menu
 
 This repository is one item on [the Pauhu Menu](https://github.com/pauhu), which lists every Pauhu repository and the developer key terms in one place.
