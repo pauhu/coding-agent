@@ -21,7 +21,7 @@ This repository is a base pack: the open method in [METHOD.md](METHOD.md), plus 
 
 ## Utensils
 
-Empty templates and checks for the files the method names. Each check exits 0 when the records it reads are well formed and 1 otherwise. A check proves record format and links, not that the method is complete.
+Empty templates and checks for the files the method names. Each check prints PASS, FAIL or SKIP and exits 1 only on FAIL. SKIP means the record has no entries yet, so nothing was verified; on an empty template a PASS means there was no record to fail, not that the work was done. A check proves record format and links, not that the method is complete, and it never runs a test or reads a served copy.
 
 - `tasks/`: one task card per request id (`tasks/TEMPLATE.md`).
 - `policy/grants.tsv`: each tool grant with its timeout and call cap.
@@ -35,7 +35,7 @@ Empty templates and checks for the files the method names. Each check exits 0 wh
 - `checks/check-merges.sh`: fails a merge record without a SHIP verdict or with a blank field.
 - `requests.md`, `requirements.md`, `rules.md`, `spec.md`: templates for the regulated chain (`RQT-` names `REQ-`).
 - `approvals/`, `policies/`, `evidence/`: empty folders (`.gitkeep`) for `APR-` records, policy scripts and release evidence.
-- `checks/check-chain.sh`: fails a `RQT-` line naming no existing `REQ-` id, or an `APR-` file with no 40-character `Commit:` line.
+- `checks/check-chain.sh`: walks request, requirement, spec section, policy, test, approval and release evidence over the files present and fails any link to something missing, a repeated id, a commit mismatch between test, approval and evidence, a failed test behind an approval, or a path outside the repo. Record formats are in the header of the script. Nothing present: SKIP. It proves links, not that the records are true.
 - `checks/check-change-size.sh`: fails a merge record whose changed logic lines are missing or above the size limit.
 - `.github/workflows/checks.yml`: runs every script in `checks/` on push.
 
