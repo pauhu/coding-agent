@@ -7,7 +7,7 @@
 #   spec.md           heading "## <n> title" or "## § <n> title"; the section body names its RQT- and POL- ids
 #   policies/POL-*    "# requirements: RQT-.." and "# spec: <n>" in the file header
 #   tests/*.md        "test: TEST-<id>", "spec: <n>", "commit: <40 hex>", "result: pass|fail" (TEMPLATE.md is skipped)
-#   approvals/APR-*   "Commit: <40 hex>", "Tests: TEST-.. TEST-.."
+#   approvals/APR-*   "Commit: <40 hex>", "Tests: TEST-.. TEST-..", optional "Intent: release|<other>" (no Intent line = release intent)
 #   evidence/*        "release: <version>", "approval: APR-<id>", "commit: <40 hex>", "policies: POL-.."
 ROOT=$(pwd -P) || exit 1
 cd "$ROOT" || exit 1
@@ -16,10 +16,13 @@ inside() { r=$(realpath -e -- "$1" 2>/dev/null) || return 1; [ -f "$r" ] || retu
 for f in requests.md requirements.md; do [ -f "$f" ] || fail "$f is missing"; done
 [ -d approvals ] || fail "approvals/ is missing"
 set -f
-# list prints one path per line, newline-safe; callers read it with "while IFS= read -r", never word splitting.
+# list prints one path per line; callers read it with "while IFS= read -r", never word splitting. Filenames that contain a newline cannot be listed one per line, so they are rejected explicitly with a FAIL line (see the loop below).
 list() { [ -d "$1" ] || return 0; find "$1" -mindepth 1 -maxdepth 1 ! -name TEMPLATE.md ! -name .gitkeep | LC_ALL=C sort; }
 LF=$(mktemp) || exit 1; F=$(mktemp) || exit 1; trap 'rm -f "$F" "$LF"' EXIT
+NL='
+'
 for d in approvals policies tests evidence; do
+  if [ -d "$d" ] && [ -n "$(find "$d" -mindepth 1 -maxdepth 1 -name "*$NL*" | sed -n 1p)" ]; then fail "$d/ holds a filename containing a newline, which this check rejects"; fi
   list "$d" > "$LF"
   while IFS= read -r x; do inside "$x" || fail "$x is not a file inside the repository"; done < "$LF"
 done
@@ -66,7 +69,9 @@ while IFS= read -r f; do
   case "$a" in APR-?*) ;; *) fail "$f is not named APR-<id>.md" ;; esac
   c=$(val "$f" Commit)
   printf '%s\n' "$c" | grep -Eq "$H40" || fail "$f names no 40-character commit"
-  echo "APR $a $c" >> "$F"
+  it=$(val "$f" Intent); [ -n "$it" ] || it=release
+  it=$(printf '%s' "$it" | tr -d ' \t' | tr 'A-Z' 'a-z')
+  echo "APR $a $c $it" >> "$F"
   tl=$(val "$f" Tests); [ -n "$tl" ] || fail "$f names no tests (Tests: TEST-..)"
   for t in $(printf '%s' "$tl" | tr ',' ' '); do echo "AT $a $t" >> "$F"; done
 done < "$LF"
@@ -92,14 +97,15 @@ k == "POL" { pol[$2] = 1; next }
 k == "PR" { prl[++npr] = $2 " " $3; next }
 k == "PS" { psl[++nps] = $2 " " $3; next }
 k == "TEST" { if ($2 in test) { printf "FAIL: test %s is listed twice\n", $2; bad = 1; exit 1 } test[$2] = 1; tsec[$2] = $3; tcom[$2] = $4; tres[$2] = $5; next }
-k == "APR" { if ($2 in apr) { printf "FAIL: approval %s is listed twice\n", $2; bad = 1; exit 1 } apr[$2] = 1; acom[$2] = $3; next }
+k == "APR" { if ($2 in apr) { printf "FAIL: approval %s is listed twice\n", $2; bad = 1; exit 1 } apr[$2] = 1; acom[$2] = $3; aint[$2] = $4; next }
 k == "AT" { atl[++nat] = $2 " " $3; next }
 k == "EV" { evl[++nev] = $2 " " $3 " " $4; next }
 k == "EP" { epl[++nep] = $2 " " $3; next }
 { lines[++nl] = $0 }
 END {
   if (bad) exit 1
-  for (r in rqn) { }
+  for (k in rq) { split(k, p, SUBSEP); covered[p[2]] = 1 }
+  for (r in req) if (!(r in covered)) { printf "FAIL: request %s is named by no requirement (RQT-) in requirements.md\n", r; exit 1 }
   for (k in rq) { split(k, p, SUBSEP); if (!(p[2] in req)) { printf "FAIL: %s names %s, which requests.md does not list\n", p[1], p[2]; exit 1 } }
   for (r in rqt) if (!(r in rqn)) { printf "FAIL: %s names no REQ- id\n", r; exit 1 }
   for (s in sec) { n = split(sr[s], a, " "); for (i = 1; i <= n; i++) if (!(a[i] in rqt)) { printf "FAIL: spec.md section %s names %s, which requirements.md does not list\n", s, a[i]; exit 1 } }
@@ -121,6 +127,8 @@ END {
   for (i = 1; i <= nev; i++) { split(evl[i], p, " ")
     if (!(p[2] in apr)) { printf "FAIL: %s names approval %s, which approvals/ does not hold\n", p[1], p[2]; exit 1 }
     if (acom[p[2]] != p[3]) { printf "FAIL: %s and approval %s name different commits\n", p[1], p[2]; exit 1 } }
+  for (i = 1; i <= nev; i++) { split(evl[i], p, " "); hasev[p[2]] = 1 }
+  for (ap in apr) if (aint[ap] == "release" && !(ap in hasev)) { printf "FAIL: approval %s has release intent but no evidence/ record names it\n", ap; exit 1 }
   for (i = 1; i <= nep; i++) { split(epl[i], p, " "); if (!(p[2] in pol)) { printf "FAIL: %s names policy %s, which has no file in policies/\n", p[1], p[2]; exit 1 } }
 }' "$F" || exit 1
 echo "PASS: chain (links between the records present; not that the records are true)"
