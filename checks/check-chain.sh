@@ -15,21 +15,25 @@ fail() { echo "FAIL: $1"; exit 1; }
 inside() { r=$(realpath -e -- "$1" 2>/dev/null) || return 1; [ -f "$r" ] || return 1; case "$r" in "$ROOT"/*) return 0 ;; *) return 1 ;; esac; }
 for f in requests.md requirements.md; do [ -f "$f" ] || fail "$f is missing"; done
 [ -d approvals ] || fail "approvals/ is missing"
-list() { for x in "$1"/*; do [ -e "$x" ] || [ -L "$x" ] || continue; case "$x" in */TEMPLATE.md|*/.gitkeep) continue ;; esac; echo "$x"; done; }
+set -f
+# list prints one path per line, newline-safe; callers read it with "while IFS= read -r", never word splitting.
+list() { [ -d "$1" ] || return 0; find "$1" -mindepth 1 -maxdepth 1 ! -name TEMPLATE.md ! -name .gitkeep | LC_ALL=C sort; }
+LF=$(mktemp) || exit 1; F=$(mktemp) || exit 1; trap 'rm -f "$F" "$LF"' EXIT
 for d in approvals policies tests evidence; do
-  for x in $(list "$d"); do inside "$x" || fail "$x is not a file inside the repository"; done
+  list "$d" > "$LF"
+  while IFS= read -r x; do inside "$x" || fail "$x is not a file inside the repository"; done < "$LF"
 done
 nreq=$(grep -Ec '^- REQ-' requests.md); nrqt=$(grep -Ec '^- RQT-' requirements.md)
 if [ "$nreq" -eq 0 ] && [ "$nrqt" -eq 0 ] && [ -z "$(list approvals)$(list policies)$(list tests)$(list evidence)" ]; then
   echo "SKIP: no request, requirement or record yet (empty template, nothing walked)"; exit 0
 fi
-F=$(mktemp) || exit 1; trap 'rm -f "$F"' EXIT
 H40='^[0-9a-f]{40}$'
 val() { sed -n "s/^$2:[[:space:]]*\\(.*[^[:space:]]\\)[[:space:]]*\$/\\1/p" "$1" | sed -n 1p; }
 sed -n 's/^- REQ-\([^ :]*\):.*/REQ REQ-\1/p' requests.md >> "$F"
 awk '/^- RQT-/ { id = $2; sub(/:$/, "", id); line = $0; sub(/^- RQT-[^ ]* */, "", line)
   while (match(line, /REQ-[A-Za-z0-9-]*[A-Za-z0-9]/)) { print "RQ", id, substr(line, RSTART, RLENGTH); line = substr(line, RSTART + RLENGTH) }
   print "RQT", id }' requirements.md >> "$F"
+if [ ! -f spec.md ]; then fail "spec.md is missing but requirements or records exist"; fi
 if [ -f spec.md ]; then
   awk '/^##+[ \t]+(§[ \t]*)?[0-9]/ { sec = $0; sub(/^##+[ \t]+(§[ \t]*)?/, "", sec); sub(/[ \t].*$/, "", sec); sub(/\.$/, "", sec); print "SEC", sec; next }
   sec != "" && !/^[ \t]*<!--/ { line = $0
@@ -37,7 +41,8 @@ if [ -f spec.md ]; then
     line = $0
     while (match(line, /POL-[A-Za-z0-9-]*[A-Za-z0-9]/)) { print "SP", sec, substr(line, RSTART, RLENGTH); line = substr(line, RSTART + RLENGTH) } }' spec.md >> "$F"
 fi
-for f in $(list policies); do
+list policies > "$LF"
+while IFS= read -r f; do
   b=${f##*/}; p=${b%%.*}
   case "$p" in POL-?*) ;; *) fail "$f is not named POL-<id>" ;; esac
   echo "POL $p" >> "$F"
@@ -45,16 +50,18 @@ for f in $(list policies); do
   sed -n 's/^#[[:space:]]*spec:[[:space:]]*//p' "$f" | tr ' ,' '\n\n' | sed '/^$/d' | sed "s/^/PS $p /" >> "$F"
   grep -Eq '^#[[:space:]]*requirements:[[:space:]]*[^[:space:]]' "$f" || fail "$f names no requirements (# requirements: RQT-..)"
   grep -Eq '^#[[:space:]]*spec:[[:space:]]*[^[:space:]]' "$f" || fail "$f names no spec section (# spec: <n>)"
-done
-for f in $(list tests); do
+done < "$LF"
+list tests > "$LF"
+while IFS= read -r f; do
   t=$(val "$f" test); s=$(val "$f" spec); c=$(val "$f" commit); r=$(val "$f" result)
   case "$t" in TEST-?*) ;; *) fail "$f has no test: TEST-<id> line" ;; esac
   [ -n "$s" ] || fail "$f names no spec section (spec: <n>)"
   printf '%s\n' "$c" | grep -Eq "$H40" || fail "$f names no 40-character commit"
   case "$r" in pass|fail) ;; *) fail "$f result must be pass or fail" ;; esac
   echo "TEST $t $s $c $r" >> "$F"
-done
-for f in $(list approvals); do
+done < "$LF"
+list approvals > "$LF"
+while IFS= read -r f; do
   b=${f##*/}; a=${b%.md}
   case "$a" in APR-?*) ;; *) fail "$f is not named APR-<id>.md" ;; esac
   c=$(val "$f" Commit)
@@ -62,15 +69,17 @@ for f in $(list approvals); do
   echo "APR $a $c" >> "$F"
   tl=$(val "$f" Tests); [ -n "$tl" ] || fail "$f names no tests (Tests: TEST-..)"
   for t in $(printf '%s' "$tl" | tr ',' ' '); do echo "AT $a $t" >> "$F"; done
-done
-for f in $(list evidence); do
+done < "$LF"
+list evidence > "$LF"
+while IFS= read -r f; do
   rel=$(val "$f" release); a=$(val "$f" approval); c=$(val "$f" commit); pl=$(val "$f" policies)
   [ -n "$rel" ] || fail "$f names no release"
   [ -n "$a" ] || fail "$f names no approval (approval: APR-<id>)"
   printf '%s\n' "$c" | grep -Eq "$H40" || fail "$f names no 40-character commit"
-  echo "EV $f $a $c" >> "$F"
-  for p in $(printf '%s' "$pl" | tr ',' ' '); do echo "EP $f $p" >> "$F"; done
-done
+  ef=$(printf '%s' "$f" | tr ' \t' '__')
+  echo "EV $ef $a $c" >> "$F"
+  for p in $(printf '%s' "$pl" | tr ',' ' '); do echo "EP $ef $p" >> "$F"; done
+done < "$LF"
 awk '
 { k = $1 }
 k == "REQ" { req[$2] = 1; next }
@@ -94,7 +103,13 @@ END {
   for (k in rq) { split(k, p, SUBSEP); if (!(p[2] in req)) { printf "FAIL: %s names %s, which requests.md does not list\n", p[1], p[2]; exit 1 } }
   for (r in rqt) if (!(r in rqn)) { printf "FAIL: %s names no REQ- id\n", r; exit 1 }
   for (s in sec) { n = split(sr[s], a, " "); for (i = 1; i <= n; i++) if (!(a[i] in rqt)) { printf "FAIL: spec.md section %s names %s, which requirements.md does not list\n", s, a[i]; exit 1 } }
-  if (length(sec) > 0) for (r in rqt) if (!(r in srr)) { printf "FAIL: requirement %s is named by no spec.md section\n", r; exit 1 }
+  if ((length(rqt) > 0 || length(test) > 0 || length(pol) > 0) && length(sec) == 0) { printf "FAIL: spec.md has no numbered section but requirements, policies or tests exist\n"; exit 1 }
+  for (r in rqt) if (!(r in srr)) { printf "FAIL: requirement %s is named by no spec.md section\n", r; exit 1 }
+  for (s in sec) { if (!(s in sr)) { printf "FAIL: spec.md section %s names no requirement\n", s; exit 1 } hasp = 0; for (k in sp) { split(k, q, SUBSEP); if (q[1] == s) hasp = 1 } if (!hasp) { printf "FAIL: spec.md section %s names no policy\n", s; exit 1 } }
+  for (pp in pol) { ok = 0; for (k in sp) { split(k, q, SUBSEP); if (q[2] == pp) ok = 1 } if (!ok) { printf "FAIL: policy %s is named by no spec.md section\n", pp; exit 1 } }
+  for (s in sec) { ok = 0; for (t in test) if (tsec[t] == s) ok = 1; if (!ok) { printf "FAIL: spec.md section %s has no test\n", s; exit 1 } }
+  for (i = 1; i <= nat; i++) { split(atl[i], q, " "); tapp[q[2]] = 1 }
+  for (t in test) if (!(t in tapp)) { printf "FAIL: test %s is named by no approval\n", t; exit 1 }
   for (i = 1; i <= nsp; i++) { split(spl[i], p, " "); if (!(p[2] in pol)) { printf "FAIL: spec.md section %s names %s, which has no file in policies/\n", p[1], p[2]; exit 1 } }
   for (i = 1; i <= npr; i++) { split(prl[i], p, " "); if (!(p[2] in rqt)) { printf "FAIL: policy %s names %s, which requirements.md does not list\n", p[1], p[2]; exit 1 } }
   for (i = 1; i <= nps; i++) { split(psl[i], p, " "); if (!(p[2] in sec)) { printf "FAIL: policy %s names spec section %s, which spec.md does not have\n", p[1], p[2]; exit 1 } }

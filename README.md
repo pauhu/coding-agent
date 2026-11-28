@@ -35,7 +35,7 @@ Empty templates and checks for the files the method names. Each check prints PAS
 - `checks/check-merges.sh`: fails a merge record without a SHIP verdict or with a blank field.
 - `requests.md`, `requirements.md`, `rules.md`, `spec.md`: templates for the regulated chain (`RQT-` names `REQ-`).
 - `approvals/`, `policies/`, `evidence/`: empty folders (`.gitkeep`) for `APR-` records, policy scripts and release evidence.
-- `checks/check-chain.sh`: walks request, requirement, spec section, policy, test, approval and release evidence over the files present and fails any link to something missing, a repeated id, a commit mismatch between test, approval and evidence, a failed test behind an approval, or a path outside the repo. Record formats are in the header of the script. Nothing present: SKIP. It proves links, not that the records are true.
+- `checks/check-chain.sh`: once any request, requirement or record exists, requires the full chain in both directions: spec.md must exist; every requirement is named by a spec section; every spec section names a requirement and a policy and has a test; every policy is named by a spec section; every test names a spec section and is named by an approval; every approval names a commit and passing tests; every release evidence names its approval. Also fails a missing link target, a repeated id, a commit mismatch or a path outside the repo. Filenames with spaces are handled. Record formats are in the header of the script. Nothing proves the records are true. Empty templates: SKIP.
 - `checks/check-change-size.sh`: fails a merge record whose changed logic lines are missing or above the size limit.
 - `.github/workflows/checks.yml`: runs every script in `checks/` on push.
 
