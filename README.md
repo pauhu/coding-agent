@@ -21,7 +21,7 @@ This repository is a base pack: the open method in [METHOD.md](METHOD.md), plus 
 
 ## Utensils
 
-Empty templates and checks for the files the method names. Every check exits 0 on pass and 1 on fail with one reason line.
+Empty templates and checks for the files the method names. Each check exits 0 when the records it reads are well formed and 1 otherwise. A check proves record format and links, not that the method is complete.
 
 - `tasks/`: one task card per request id (`tasks/TEMPLATE.md`).
 - `policy/grants.tsv`: each tool grant with its timeout and call cap.
@@ -33,6 +33,9 @@ Empty templates and checks for the files the method names. Every check exits 0 o
 - `checks/check-task-ids.sh`: fails a test file that names no task id.
 - `checks/check-reviews.sh`: fails a review without a SHIP or REVISE verdict, a commit, or with the producer as reviewer.
 - `checks/check-merges.sh`: fails a merge record without a SHIP verdict or with a blank field.
+- `requests.md`, `requirements.md`, `rules.md`, `spec.md`: templates for the regulated chain (`RQT-` names `REQ-`).
+- `approvals/`, `policies/`, `evidence/`: empty folders (`.gitkeep`) for `APR-` records, policy scripts and release evidence.
+- `checks/check-chain.sh`: fails a `RQT-` line naming no existing `REQ-` id, or an `APR-` file with no 40-character `Commit:` line.
 - `checks/check-change-size.sh`: fails a merge record whose changed logic lines are missing or above the size limit.
 - `.github/workflows/checks.yml`: runs every script in `checks/` on push.
 
