@@ -6,7 +6,7 @@ This repository is a base pack: the open method in [METHOD.md](METHOD.md), plus 
 
 ## Quickstart
 
-1. Get a free Pauhu developer key by signing in with GitHub at https://api.pauhu.ai/v1/dev/github/start (terms: https://pauhu.dev/developer-terms/). Free, 90 days, 50 requests a day (reset 00:00 UTC), at most 5 a minute.
+1. Get a free Pauhu developer key by signing in with GitHub at https://api.pauhu.dev/v1/dev/github/start (terms: https://pauhu.dev/developer-terms/). Free, 90 days, 50 requests a day (reset 00:00 UTC), at most 5 a minute.
 2. Set it in your own environment: `export PAUHU_DEV_KEY=...`
 3. Run one example: `bash examples/quickstart.sh`, `node examples/quickstart.mjs` or `python3 examples/quickstart.py`. Without a key, each stops and says where to get one.
 4. To connect an AI assistant, use `examples/mcp-config.json` or `server.json`. Instructions for AI assistants are in [AGENTS.md](AGENTS.md).
