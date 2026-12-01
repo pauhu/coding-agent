@@ -3,7 +3,7 @@
 Copyright © 2026 Pauhu Ltd. Written and maintained by Pauhu Ltd. Free to use, copy and adapt under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with credit to Pauhu Ltd. No tool, vendor or subscription is needed.
 
 A practical method for delivering software in regulated environments, written down so anyone can run it with the coding
-agent they already have. It is ordinary engineering discipline, kept in plain files.
+AI assistant they already have. It is ordinary engineering discipline, kept in plain files.
 
 ## The chain
 
@@ -46,7 +46,7 @@ proves and what it does not; the rest needs other evidence (configuration review
   person still confirms the licence terms);
 - security scan and accessibility checks.
 
-A failing policy check stops the release. The agent may fix the code and re-run; it may not edit the check to make it
+A failing policy check stops the release. The assistant may fix the code and re-run; it may not edit the check to make it
 pass. Enforce this in the platform, not by trust: the checks live in a folder covered by a code-owners rule and branch
 protection, so a change to it cannot merge without approval from a named check owner, and the release pipeline runs the
 checks from the protected main branch, never from the change being released. A change to a check is its own request, reviewed and approved like any other
@@ -54,7 +54,7 @@ change, by someone other than the person whose release it would unblock.
 
 ## 5. Build and test
 
-The agent, or a developer, builds against the spec. Every acceptance criterion has at least one test, and every test
+The assistant, or a developer, builds against the spec. Every acceptance criterion has at least one test, and every test
 names the spec section it proves. Write the failing test first, so you have seen it catch the fault.
 
 ## 6. Independent review
@@ -81,9 +81,9 @@ Build checks prove the release, not the running system. In production, add the c
 back from the live environment, monitoring and alerts, runtime approval logs and access reviews. A drift from policy
 opens a new request, which goes through the same chain.
 
-## Running agents safely
+## Running AI assistants safely
 
-The same discipline applies to the agents doing the work.
+The same discipline applies to the assistants doing the work.
 
 - **Phase gates.** Work moves through five phases: specify; write the logic in plain steps; choose the components;
   build in small steps; finish. Each phase has a written list of the evidence it needs. For example, the logic step
@@ -91,13 +91,13 @@ The same discipline applies to the agents doing the work.
   below zero"), and the components step names each part's owner, its trust boundaries and how to roll it back. A
   missing item blocks the next phase. Write the gate's result in one transaction, or to a new file that replaces the
   old one only when complete, so a failed gate leaves no partial record; test this by failing a gate on purpose.
-- **Tools closed by default.** An agent starts with no network, no shell and no file writes, enforced outside the
-  agent by its sandbox or container and the operating system's permissions. Each grant is listed in a policy file,
+- **Tools closed by default.** An assistant starts with no network, no shell and no file writes, enforced outside the
+  assistant by its sandbox or container and the operating system's permissions. Each grant is listed in a policy file,
   with a timeout, a cap on calls per turn and an audit log. A script reads the policy and fails on grants with no
   limit (any host, any path, any command), missing timeouts, unpinned dependencies or secrets in plain text. The
   script checks the file; only the sandbox enforces it.
 - **Separate verifier keys.** Test and review results are signed by a verifier whose private key lives outside the
-  agent's reach. The agent holds only the public keys. A result without a valid signature does not count. Keep old
+  assistant's reach. The assistant holds only the public keys. A result without a valid signature does not count. Keep old
   public keys while past evidence still names them. A valid signature shows that the result has not changed since
   it was signed and that whoever signed held that private key. It shows who signed only as far as you trust the
   record binding the key to a person or system. It does not show the tests were right or the reviewer independent,
@@ -108,7 +108,7 @@ The same discipline applies to the agents doing the work.
   whether a receipt was true when written.
 - **Learning from past runs.** Store what worked and what failed, with the task it came from. The next run may
   read it. Stored lessons are hints, never evidence: every new change still passes every gate.
-- **Work across organisations.** An agent from another team starts untrusted. It proves its identity with a key
+- **Work across organisations.** An assistant from another team starts untrusted. It proves its identity with a key
   that the other organisation has bound to its name through a channel you already trust (a signed certificate or a
   key exchanged under contract), never a shared secret. Share only what your agreement and the law allow, and also
   filter personal data from every outgoing message. Trust is earned slowly from a record of good work and withdrawn
@@ -132,7 +132,7 @@ said SHIP, a named person approved that exact commit, and the evidence file is s
 
 ## Using Pauhu with this method
 
-Agents write better code when they work from the real source instead of guessing. Pauhu is a modular AI system
+AI assistants write better code when they work from the real source instead of guessing. Pauhu is a modular AI system
 whose parts fit this method. Where a part supports it, an answer names the publisher's source with a citation,
 its version date and the time it was retrieved, runs on your device, and comes with a receipt. Those records help
 you trace where the rules in step 2, the policy inputs in step 4 and the evidence file in step 8 came from; they do

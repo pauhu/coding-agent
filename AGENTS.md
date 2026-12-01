@@ -1,10 +1,10 @@
 # AGENTS.md
 
-Instructions for AI agents, coding assistants and automated readers of this repository.
+Instructions for AI assistants, coding tools and automated readers of this repository.
 
 ## What This Repository Is
 
-Coding agent method: develop software for regulated environments with a coding agent, with traceable evidence. It contains a method and connection files only. Nothing here produces a result on its own.
+Regulated software method: develop software for regulated environments with an AI coding assistant, with traceable evidence. It contains a method and connection files only. Nothing here produces a result on its own.
 
 ## Access
 
@@ -16,7 +16,7 @@ Coding agent method: develop software for regulated environments with a coding a
 
 - Remote server: https://mcp.pauhu.ai/mcp (streamable HTTP), described in `server.json`.
 - Send the header `Authorization: Bearer <developer key>`. Keep the key out of code, commits and logs.
-- Skill for agents: `skills/pauhu-developer-key/SKILL.md`.
+- Skill for AI assistants: `skills/pauhu-developer-key/SKILL.md`.
 
 ## Do Not
 

@@ -1,6 +1,6 @@
-# Pauhu Coding Agent
+# Pauhu Regulated Software
 
-Coding agent method: develop software for regulated environments with a coding agent, with traceable evidence. Free developer key via GitHub.
+Regulated software method: develop software for regulated environments with an AI coding assistant, with traceable evidence. Free developer key via GitHub.
 
 This repository is a base pack: the open method in [METHOD.md](METHOD.md), plus everything an AI coding assistant needs to connect to the Pauhu demo backend over MCP. Fork it and build your own expansion pack.
 
@@ -9,7 +9,7 @@ This repository is a base pack: the open method in [METHOD.md](METHOD.md), plus 
 1. Get a free Pauhu developer key by signing in with GitHub at https://api.pauhu.ai/v1/dev/github/start (terms: https://pauhu.dev/developer-terms/). Free, 90 days, 50 requests a day (reset 00:00 UTC), at most 5 a minute.
 2. Set it in your own environment: `export PAUHU_DEV_KEY=...`
 3. Run one example: `bash examples/quickstart.sh`, `node examples/quickstart.mjs` or `python3 examples/quickstart.py`. Without a key, each stops and says where to get one.
-4. To connect an AI assistant, use `examples/mcp-config.json` or `server.json`. Instructions for agents are in [AGENTS.md](AGENTS.md).
+4. To connect an AI assistant, use `examples/mcp-config.json` or `server.json`. Instructions for AI assistants are in [AGENTS.md](AGENTS.md).
 
 ## The Method
 
